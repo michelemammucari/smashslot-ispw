@@ -16,18 +16,18 @@ public final class LoginController {
         this.utenteDao = DaoFactory.getInstance().creaUtenteDao();
     }
 
-    public UtenteBean accedi(CredenzialiBean credenzialiBean) throws CredenzialiNonValideException {
+    public UtenteBean accedi(CredenzialiBean credenziali) throws CredenzialiNonValideException {
         // Errore di programmazione della view
-        if (credenzialiBean == null) {
+        if (credenziali == null) {
             throw new IllegalArgumentException("Credenziali mancanti");
         }
 
         // L'utente esiste?
-        Utente utente = utenteDao.trovaPerEmail(credenzialiBean.getEmail())
+        Utente utente = utenteDao.trovaPerEmail(credenziali.getEmail())
                 .orElseThrow(() -> new CredenzialiNonValideException(MESSAGGIO_CREDENZIALI));
 
         // La password è giusta?
-        if (!utente.verificaPassword(credenzialiBean.getPassword())) {
+        if (!utente.verificaPassword(credenziali.getPassword())) {
             throw new CredenzialiNonValideException(MESSAGGIO_CREDENZIALI);
         }
 
