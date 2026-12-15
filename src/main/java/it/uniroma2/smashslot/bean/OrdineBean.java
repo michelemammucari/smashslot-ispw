@@ -1,35 +1,13 @@
 package it.uniroma2.smashslot.bean;
 
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
+// Dati che il cliente inserisce nel riepilogo. Il carrello e il cliente
+// stanno nell'istanza di OrdinaController (B14c-D3), non qui.
 public final class OrdineBean {
-    private final String emailCliente;
-
-    private final List<RigaOrdineBean> righe = new ArrayList<>();
     private String codiceVoucher;
     private LocalTime orarioScelto;
-
-    public OrdineBean(String emailCliente) {
-        if (emailCliente == null || emailCliente.isBlank()) {
-            throw new IllegalArgumentException("Cliente mancante");
-        }
-        this.emailCliente = emailCliente;
-    }
-
-    public String getEmailCliente() {
-        return emailCliente;
-    }
-
-    public List<RigaOrdineBean> getRighe() {
-        return List.copyOf(righe);
-    }
-
-    public boolean isVuotoRighe() {
-        return righe.isEmpty();
-    }
 
     public String getCodiceVoucher() {
         return codiceVoucher;
@@ -49,12 +27,5 @@ public final class OrdineBean {
 
     public void setOrarioScelto(LocalTime nuovoOrarioScelto) {
         this.orarioScelto = nuovoOrarioScelto;
-    }
-
-    public void aggiungiRiga(RigaOrdineBean riga) {
-        if (riga == null) {
-            throw new IllegalArgumentException("Riga mancante");
-        }
-        this.righe.add(riga);
     }
 }
