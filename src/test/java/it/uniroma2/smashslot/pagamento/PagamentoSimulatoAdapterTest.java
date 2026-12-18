@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+// Responsabile: Michele Mammucari
 class PagamentoSimulatoAdapterTest {
     // tipo statico = Target: il test usa il servizio come lo userà OrdinaController
     private final ServizioPagamento servizio =
