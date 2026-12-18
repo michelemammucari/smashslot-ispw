@@ -47,7 +47,7 @@ public class Cucina extends Osservabile {
         List<LocalTime> orari = new ArrayList<>();
         for (int minuti = 0; minuti <= finestraPrenotazioneMinuti; minuti += PASSO_MINUTI) {
             LocalTime orario = primo.plusMinutes(minuti);
-            if (orario.isBefore(primo)) {   // è "tornato" a 00:xx: la finestra non attraversa la mezzanotte
+            if (orario.isBefore(primo)) {   // passata la mezzanotte l'orario torna a 00:xx, quindi mi fermo
                 break;
             }
             orari.add(orario);
@@ -61,7 +61,7 @@ public class Cucina extends Osservabile {
         }
         LocalTime primo = calcolaPrimoOrarioDisponibile(ordine, adesso);
         LocalTime ultimo = primo.plusMinutes(finestraPrenotazioneMinuti);
-        if (ultimo.isBefore(primo)) {   //a finestra si chiude a mezzanotte
+        if (ultimo.isBefore(primo)) {   // la finestra passerebbe la mezzanotte: la chiudo a fine giornata
             ultimo = LocalTime.MAX;
         }
         return !orario.isBefore(primo) && !orario.isAfter(ultimo);
@@ -89,7 +89,7 @@ public class Cucina extends Osservabile {
             throw new IllegalStateException("Ordine non primo in coda: " + ordine.getNumero());
         }
         ordine.avanza();
-        if (ordine.getStato()== StatoOrdine.PRONTO) {
+        if (ordine.getStato() == StatoOrdine.PRONTO) {
             rimuovi(ordine);
         }
         notificaOsservatori();

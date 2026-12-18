@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+// Responsabile: Michele Mammucari
 class OrdineBeanTest {
     // JUnit 5 crea una nuova istanza della classe di test per ogni @Test,
     // quindi ogni test parte da un OrdineBean "pulito"
