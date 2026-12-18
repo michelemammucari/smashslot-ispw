@@ -1,4 +1,4 @@
-package it.uniroma2.smashslot.model;
+package it.uniroma2.smashslot.observer;
 
 import java.util.ArrayList;
 import java.util.List;

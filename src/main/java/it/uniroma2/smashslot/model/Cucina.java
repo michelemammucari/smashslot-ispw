@@ -1,5 +1,7 @@
 package it.uniroma2.smashslot.model;
 
+import it.uniroma2.smashslot.observer.Osservabile;
+
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
