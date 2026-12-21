@@ -30,7 +30,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-// Un'istanza per ogni ordine: è l'istanza del caso d'uso UC-1 (B14c-D3)
+// Un'istanza per ogni ordine: è l'istanza del caso d'uso UC-1
 public final class OrdinaController {
     // dipendenze: condivise (Cucina) o sostituibili nei test
     private final Cucina cucina;
@@ -41,7 +41,7 @@ public final class OrdinaController {
     private final VoucherDao voucherDao;
     private final OrdineDao ordineDao;
 
-    // stato di questa istanza di UC-1 (solo entity, mai bean)
+    // stato di questa istanza di UC-1
     private Utente cliente;
     private List<ProdottoBase> prodottiBase;
     private List<Aggiunta> aggiunte;
@@ -56,7 +56,7 @@ public final class OrdinaController {
                 DaoFactory.getInstance().creaOrdineDao());
     }
 
-    // package-private: usato dai test per passare DAO "puliti" (B14c-D2)
+    // package-private: usato dai test per passare DAO "puliti"
     OrdinaController(Cucina cucina, ServizioPagamento servizioPagamento,
                      Clock orologio, UtenteDao utenteDao, CatalogoDao catalogoDao,
                      VoucherDao voucherDao, OrdineDao ordineDao) {
@@ -96,7 +96,7 @@ public final class OrdinaController {
 
     public List<ProdottoBean> getAggiunte() {
         verificaAvviato();
-        // Aggiunta non è un Prodotto (non si ordina da sola): niente this::aBean
+        // Aggiunta non è un Prodotto (non si ordina da sola)
         return aggiunte.stream()
                 .map(a -> new ProdottoBean(a.getNome(), a.getPrezzo(), a.getTempoPreparazione()))
                 .toList();
