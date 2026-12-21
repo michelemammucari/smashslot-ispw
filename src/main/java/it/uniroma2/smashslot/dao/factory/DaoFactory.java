@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Properties;
 
@@ -35,10 +36,12 @@ public abstract class DaoFactory {
     private static TipoPersistenza leggiTipoPersistenza() {
         // Lettura del file
         Properties configurazione = new Properties();
-        try (InputStream in = Files.newInputStream(Path.of(PERCORSO_CONFIGURAZIONE))) {
+        Path percorso = Path.of(PERCORSO_CONFIGURAZIONE);
+        try (InputStream in = Files.newInputStream(percorso)) {
             configurazione.load(in);
         } catch (IOException e) {
-            throw new IllegalStateException("Configurazione non leggibile: " + PERCORSO_CONFIGURAZIONE, e);
+            // percorso assoluto, così si vede in quale cartella l'ha cercato
+            throw new IllegalStateException("Configurazione non leggibile: " + percorso.toAbsolutePath(), e);
         }
 
         // Estrazione del valore per la configurazione
@@ -51,8 +54,8 @@ public abstract class DaoFactory {
         try {
             return TipoPersistenza.valueOf(valore.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new IllegalStateException("Valore di persistenza non valido: " + valore, e);
-        }
+            throw new IllegalStateException("Valore di persistenza non valido: " + valore
+                    + " (valori ammessi: " + Arrays.toString(TipoPersistenza.values()) + ")", e);        }
     }
 
     public abstract UtenteDao creaUtenteDao();

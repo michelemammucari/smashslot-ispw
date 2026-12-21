@@ -2,6 +2,7 @@ package it.uniroma2.smashslot;
 
 import it.uniroma2.smashslot.bean.UtenteBean;
 import it.uniroma2.smashslot.controller.OrdinaController;
+import it.uniroma2.smashslot.dao.factory.DaoFactory;
 import it.uniroma2.smashslot.model.Cucina;
 import it.uniroma2.smashslot.model.Ruolo;
 import it.uniroma2.smashslot.pagamento.PagamentoSimulatoAdapter;
@@ -30,11 +31,16 @@ public final class Main {
     }
 
     public static void main(String[] args) {
+        PrintStream out = System.out;
+        // Prima di tutto controllo il file di configurazione.
+        // se è sbagliato è inutile far partire il resto: avviso e mi fermo
+        if (!persistenzaPronta(out)) {
+            return;
+        }
         // la cucina è una sola e la coda è condivisa da tutti gli ordini
         Cucina cucina = new Cucina(FINESTRA_PRENOTAZIONE_MINUTI);
         ServizioPagamento pagamento = new PagamentoSimulatoAdapter(new GatewayPagamentoSimulato(PLAFOND_CARTA));
         Clock orologio = Clock.systemDefaultZone();
-        PrintStream out = System.out;
 
         // uno Scanner solo per tutto il programma, che passo alle schermate.
         // lo chiudo qui alla fine, perché chiuderlo vuol dire chiudere anche la tastiera
@@ -54,6 +60,20 @@ public final class Main {
                 out.println("Schermata " + utente.get().getRuolo().toLowerCase(Locale.ROOT)
                         + " non ancora disponibile.");
             }
+        }
+    }
+
+    // Chiedo subito la factory dei DAO, così legge il file di configurazione adesso.
+    // se qualcosa non va (file mancante, valore sbagliato, persistenza non ancora pronta)
+    // stampo il motivo invece dello stack trace e dico cosa fare
+    private static boolean persistenzaPronta(PrintStream out) {
+        try {
+            DaoFactory.getInstance();
+            return true;
+        } catch (IllegalStateException e) {
+            out.println("Avvio impossibile. " + e.getMessage());
+            out.println("Correggi config/smashslot.properties e riavvia.");
+            return false;
         }
     }
 }
