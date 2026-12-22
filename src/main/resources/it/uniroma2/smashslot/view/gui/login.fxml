@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="10" prefWidth="480" prefHeight="320">
+    <padding>
+        <Insets top="30" right="40" bottom="30" left="40"/>
+    </padding>
+    <Label text="SmashSlot: accesso" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <Label text="Email"/>
+    <TextField fx:id="campoEmail" promptText="nome@example.com"/>
+    <Label text="Password"/>
+    <PasswordField fx:id="campoPassword"/>
+    <Button fx:id="pulsanteAccedi" text="Accedi" defaultButton="true" onAction="#accedi"/>
+    <Label fx:id="messaggio" wrapText="true"/>
+</VBox>
