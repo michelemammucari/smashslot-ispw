@@ -9,6 +9,7 @@ import it.uniroma2.smashslot.controller.OrdinaController;
 import it.uniroma2.smashslot.exception.OrarioRitiroNonValidoException;
 import it.uniroma2.smashslot.exception.PagamentoRifiutatoException;
 import it.uniroma2.smashslot.exception.VoucherNonValidoException;
+import static it.uniroma2.smashslot.view.Formattatore.euro;
 
 import java.io.PrintStream;
 import java.time.LocalTime;
@@ -279,11 +280,6 @@ public final class OrdinaCliController {
     private void stampaRicevuta(RicevutaBean ricevuta) {
         out.println("Ordine n. " + ricevuta.getNumero() + " confermato! Ritiro alle " + ricevuta.getOrarioRitiro()
                 + ", totale " + euro(ricevuta.getTotaleCentesimi()) + " (" + ricevuta.getStato() + ")");
-    }
-
-    // i prezzi arrivano in centesimi: 600 diventa "6,00 €". formattarli è un compito della schermata
-    private static String euro(int centesimi) {
-        return String.format(Locale.ITALY, "%.2f €", centesimi / 100.0);
     }
 
     // stampa la domanda e legge una riga. se l'input è finito restituisce null invece di lanciare un'eccezione

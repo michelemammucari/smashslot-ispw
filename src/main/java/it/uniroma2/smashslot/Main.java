@@ -53,7 +53,7 @@ public final class Main {
         Supplier<OrdinaController> nuovoOrdine = () -> new OrdinaController(cucina, pagamento, orologio);
 
         if (interfaccia.get() == TipoInterfaccia.GUI) {
-            avviaGui();
+            avviaGui(nuovoOrdine);
         } else {
             avviaCli(nuovoOrdine, out);
         }
@@ -72,8 +72,13 @@ public final class Main {
     }
 
     // avvia JavaFX e gli fa aprire la finestra del login; il programma finisce quando si chiude la finestra
-    private static void avviaGui() {
-        Platform.startup(() -> new Navigatore(new Stage()).mostraLogin());
+    // avvia JavaFX e gli fa aprire la finestra del login; il programma finisce quando si chiude la finestra
+    private static void avviaGui(Supplier<OrdinaController> nuovoOrdine) {
+        Platform.startup(() -> {
+            Stage finestra = new Stage();
+            Navigatore navigatore = new Navigatore(finestra, nuovoOrdine);
+            navigatore.mostraLogin();
+        });
     }
 
     private static void avviaCli(Supplier<OrdinaController> nuovoOrdine, PrintStream out) {

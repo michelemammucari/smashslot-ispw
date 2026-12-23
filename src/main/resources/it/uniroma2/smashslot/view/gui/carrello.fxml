@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="12" prefWidth="900" prefHeight="420">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+    <Label text="Componi il tuo ordine" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" prefWidth="250">
+            <Label text="Panini"/>
+            <ListView fx:id="listaPanini" prefHeight="220"/>
+        </VBox>
+        <VBox fx:id="riquadroAggiunte" spacing="8" prefWidth="210">
+            <Label text="Aggiunte"/>
+        </VBox>
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Il tuo carrello"/>
+            <ListView fx:id="listaCarrello" prefHeight="220"/>
+        </VBox>
+    </HBox>
+    <HBox spacing="10">
+        <Button text="Aggiungi al carrello" defaultButton="true" onAction="#aggiungi"/>
+        <Button text="Annulla ordine" onAction="#annulla"/>
+    </HBox>
+    <Label fx:id="messaggio" wrapText="true"/>
+</VBox>
