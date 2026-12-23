@@ -72,7 +72,6 @@ public final class Main {
     }
 
     // avvia JavaFX e gli fa aprire la finestra del login; il programma finisce quando si chiude la finestra
-    // avvia JavaFX e gli fa aprire la finestra del login; il programma finisce quando si chiude la finestra
     private static void avviaGui(Supplier<OrdinaController> nuovoOrdine) {
         Platform.startup(() -> {
             Stage finestra = new Stage();
