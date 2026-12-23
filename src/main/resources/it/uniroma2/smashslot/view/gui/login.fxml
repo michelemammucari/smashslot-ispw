@@ -16,6 +16,6 @@
     <TextField fx:id="campoEmail" promptText="nome@example.com"/>
     <Label text="Password"/>
     <PasswordField fx:id="campoPassword"/>
-    <Button fx:id="pulsanteAccedi" text="Accedi" defaultButton="true" onAction="#accedi"/>
+    <Button text="Accedi" defaultButton="true" onAction="#accedi"/>
     <Label fx:id="messaggio" wrapText="true"/>
 </VBox>

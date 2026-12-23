@@ -81,7 +81,7 @@ public final class Main {
         // lo chiudo qui alla fine, perché chiuderlo vuol dire chiudere anche la tastiera
         try (Scanner in = new Scanner(System.in)) {
             Optional<UtenteBean> utente = new LoginCliController(in, out).avvia();
-            // login fallito o input finito: non c'è altro da fare
+            // input finito: non c'è altro da fare
             if (utente.isEmpty()) {
                 return;
             }

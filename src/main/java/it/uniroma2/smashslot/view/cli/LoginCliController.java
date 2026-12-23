@@ -11,8 +11,6 @@ import java.util.Scanner;
 
 // Controller grafico del login a riga di comando: legge, crea il bean, chiama LoginController
 public final class LoginCliController { // final come le altre classi: nessuno deve estendere il controller grafico
-    private static final int TENTATIVI_MASSIMI = 3;
-
     private final LoginController loginController;
     private final Scanner in;
     private final PrintStream out;
@@ -29,11 +27,10 @@ public final class LoginCliController { // final come le altre classi: nessuno d
         this.out = out;
     }
 
-    // Restituisce l'utente che ha fatto l'accesso, oppure vuoto se ha sbagliato troppe volte
+    // Restituisce l'utente che ha fatto l'accesso, oppure vuoto se l'input è finito
     public Optional<UtenteBean> avvia() {
         out.println("=== SmashSlot: accesso ===");
-        int falliti = 0;
-        while (falliti < TENTATIVI_MASSIMI) {
+        while (true) {
             String email = chiedi("Email: ");
             String password = chiedi("Password: ");
 
@@ -48,7 +45,7 @@ public final class LoginCliController { // final come le altre classi: nessuno d
                 credenziali = new CredenzialiBean(email, password);
             } catch (IllegalArgumentException e) {
                 out.println(e.getMessage());
-                continue; // si richiede subito, senza contarlo come tentativo
+                continue;
             }
 
             // controllo semantico: lo fa il controller applicativo
@@ -57,12 +54,9 @@ public final class LoginCliController { // final come le altre classi: nessuno d
                 out.println("Benvenuto, " + utente.getNome() + "!");
                 return Optional.of(utente);
             } catch (CredenzialiNonValideException e) {
-                falliti++;
-                out.println(e.getMessage() + " (tentativi rimasti: " + (TENTATIVI_MASSIMI - falliti) + ")");
+                out.println(e.getMessage()); // si riprende dalla richiesta delle credenziali
             }
         }
-        out.println("Troppi tentativi falliti.");
-        return Optional.empty();
     }
 
     // legge la riga intera: una password può contenere spazi
