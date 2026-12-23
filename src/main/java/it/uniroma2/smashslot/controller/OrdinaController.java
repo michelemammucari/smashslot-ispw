@@ -29,6 +29,7 @@ import java.time.Clock;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 // Un'istanza per ogni ordine: è l'istanza del caso d'uso UC-1
 public final class OrdinaController {
@@ -77,8 +78,11 @@ public final class OrdinaController {
         if (emailCliente == null || emailCliente.isBlank()) {
             throw new IllegalArgumentException("Email cliente mancante");
         }
-        Utente trovato = utenteDao.trovaPerEmail(emailCliente)
-                .orElseThrow(() -> new IllegalArgumentException("Cliente non registrato"));
+        Optional<Utente> risultato = utenteDao.trovaPerEmail(emailCliente);
+        if (risultato.isEmpty()) {
+            throw new IllegalArgumentException("Cliente non registrato");
+        }
+        Utente trovato = risultato.get();
         if (trovato.getRuolo() != Ruolo.CLIENTE) {
             throw new IllegalArgumentException("Solo un cliente può ordinare");
         }
@@ -89,17 +93,26 @@ public final class OrdinaController {
 
     public List<ProdottoBean> getProdottiBase() {
         verificaAvviato();
-        return prodottiBase.stream()
-                .map(this::aBean)
-                .toList();
+        List<ProdottoBean> risultato = new ArrayList<>();
+        for (ProdottoBase prodotto : prodottiBase) {
+            ProdottoBean bean = aBean(prodotto);
+            risultato.add(bean);
+        }
+        return risultato;
     }
 
     public List<ProdottoBean> getAggiunte() {
         verificaAvviato();
         // Aggiunta non è un Prodotto (non si ordina da sola)
-        return aggiunte.stream()
-                .map(a -> new ProdottoBean(a.getNome(), a.getPrezzo(), a.getTempoPreparazione()))
-                .toList();
+        List<ProdottoBean> risultato = new ArrayList<>();
+        for (Aggiunta aggiunta : aggiunte) {
+            String nome = aggiunta.getNome();
+            int prezzo = aggiunta.getPrezzo();
+            int minuti = aggiunta.getTempoPreparazione();
+            ProdottoBean bean = new ProdottoBean(nome, prezzo, minuti);
+            risultato.add(bean);
+        }
+        return risultato;
     }
 
     public ProdottoBean componiProdotto(SceltaProdottoBean scelta) {
@@ -110,16 +123,21 @@ public final class OrdinaController {
         if (scelta == null) {
             throw new IllegalArgumentException("Scelta mancante");
         }
-        Prodotto prodotto = creaProdotto(scelta.getNomeProdottoBase(), scelta.getNomiAggiunte());
+        String nomeBase = scelta.getNomeProdottoBase();
+        List<String> nomiAggiunte = scelta.getNomiAggiunte();
+        Prodotto prodotto = creaProdotto(nomeBase, nomiAggiunte);
         carrello.add(prodotto);
         return aBean(prodotto);
     }
 
     public List<ProdottoBean> getCarrello() {
         verificaAvviato();
-        return carrello.stream()
-                .map(this::aBean)
-                .toList();
+        List<ProdottoBean> risultato = new ArrayList<>();
+        for (Prodotto prodotto : carrello) {
+            ProdottoBean bean = aBean(prodotto);
+            risultato.add(bean);
+        }
+        return risultato;
     }
 
     // si può richiamare per avere orari aggiornati; l'Ordine si crea una volta sola
@@ -149,8 +167,11 @@ public final class OrdinaController {
             throw new VoucherNonValidoException("Voucher già applicato");
         }
         // il codice lo scrive l'utente
-        Voucher voucher = voucherDao.trovaPerCodice(codice)
-                .orElseThrow(() -> new VoucherNonValidoException("Voucher inesistente"));
+        Optional<Voucher> risultato = voucherDao.trovaPerCodice(codice);
+        if (risultato.isEmpty()) {
+            throw new VoucherNonValidoException("Voucher inesistente");
+        }
+        Voucher voucher = risultato.get();
         if (!voucher.isUtilizzabile()) {
             throw new VoucherNonValidoException("Voucher già utilizzato");
         }
@@ -170,7 +191,9 @@ public final class OrdinaController {
         if (orario == null) {
             throw new OrarioRitiroNonValidoException("Scegli un orario di ritiro");
         }
-        if (!cucina.isOrarioValido(orario, ordine, LocalTime.now(orologio))) {
+        LocalTime adesso = LocalTime.now(orologio);
+        boolean orarioValido = cucina.isOrarioValido(orario, ordine, adesso);
+        if (!orarioValido) {
             throw new OrarioRitiroNonValidoException("Orario non più disponibile");
         }
         Voucher voucher = ordine.getVoucher();
@@ -186,7 +209,8 @@ public final class OrdinaController {
         }
 
         // modifiche: solo dopo il pagamento
-        ordine.conferma(ordineDao.prossimoNumero(), orario);
+        int numero = ordineDao.prossimoNumero();
+        ordine.conferma(numero, orario);
         if (voucher != null) {
             voucher.segnaUsato();
             voucherDao.aggiorna(voucher);
@@ -222,39 +246,60 @@ public final class OrdinaController {
     private Prodotto creaProdotto(String nomeBase, List<String> nomiAggiunte) {
         Prodotto prodotto = trovaProdottoBase(nomeBase);
         for (String nome : nomiAggiunte) {
-            prodotto = new ProdottoConAggiunta(prodotto, trovaAggiunta(nome));
+            Aggiunta aggiunta = trovaAggiunta(nome);
+            prodotto = new ProdottoConAggiunta(prodotto, aggiunta); // Decorator: avvolge il panino di prima
         }
         return prodotto;
     }
 
     private ProdottoBase trovaProdottoBase(String nome) {
-        return prodottiBase.stream()
-                .filter(p -> p.getNome().equals(nome))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Prodotto non in catalogo: " + nome));
+        for (ProdottoBase prodotto : prodottiBase) {
+            if (prodotto.getNome().equals(nome)) {
+                return prodotto;
+            }
+        }
+        throw new IllegalArgumentException("Prodotto non in catalogo: " + nome);
     }
 
     private Aggiunta trovaAggiunta(String nome) {
-        return aggiunte.stream()
-                .filter(a -> a.getNome().equals(nome))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Aggiunta non in catalogo: " + nome));
+        for (Aggiunta aggiunta : aggiunte) {
+            if (aggiunta.getNome().equals(nome)) {
+                return aggiunta;
+            }
+        }
+        throw new IllegalArgumentException("Aggiunta non in catalogo: " + nome);
     }
 
     private ProdottoBean aBean(Prodotto prodotto) {
-        return new ProdottoBean(prodotto.getNome(), prodotto.getPrezzo(), prodotto.getTempoPreparazione());
+        String nome = prodotto.getNome();
+        int prezzo = prodotto.getPrezzo();
+        int minuti = prodotto.getTempoPreparazione();
+        return new ProdottoBean(nome, prezzo, minuti);
     }
 
     private RiepilogoBean creaRiepilogo() {
-        List<LocalTime> orari = cucina.calcolaOrariSelezionabili(ordine, LocalTime.now(orologio));
+        // Orari
+        LocalTime adesso = LocalTime.now(orologio);
+        List<LocalTime> orari = cucina.calcolaOrariSelezionabili(ordine, adesso);
+        LocalTime orarioProposto = orari.get(0);
+
+        // Sconto: resta 0 se non c'è un voucher
+        int sconto = 0;
         Voucher voucher = ordine.getVoucher();
-        int sconto = voucher == null ? 0 : voucher.getScontoCentesimi();
-        return new RiepilogoBean(ordine.getTotale(), sconto, orari.get(0), orari);
+        if (voucher != null) {
+            sconto = voucher.getScontoCentesimi();
+        }
+
+        int totale = ordine.getTotale();
+        return new RiepilogoBean(totale, sconto, orarioProposto, orari);
     }
 
     private RicevutaBean aRicevuta() {
-        return new RicevutaBean(ordine.getNumero(), ordine.getOrarioRitiro(), ordine.getTotale(),
-                ordine.getStato().name());
+        int numero = ordine.getNumero();
+        LocalTime orarioRitiro = ordine.getOrarioRitiro();
+        int totale = ordine.getTotale();
+        String stato = ordine.getStato().name();
+        return new RicevutaBean(numero, orarioRitiro, totale, stato);
     }
 
     private static <T> T richiesto(T valore, String messaggio) {
