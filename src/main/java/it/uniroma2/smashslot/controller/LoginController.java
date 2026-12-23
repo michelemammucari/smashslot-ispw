@@ -7,6 +7,8 @@ import it.uniroma2.smashslot.dao.factory.DaoFactory;
 import it.uniroma2.smashslot.exception.CredenzialiNonValideException;
 import it.uniroma2.smashslot.model.Utente;
 
+import java.util.Optional;
+
 public final class LoginController {
     private static final String MESSAGGIO_CREDENZIALI = "Email o password non corretti";
 
@@ -22,12 +24,18 @@ public final class LoginController {
             throw new IllegalArgumentException("Credenziali mancanti");
         }
 
-        // L'utente esiste?
-        Utente utente = utenteDao.trovaPerEmail(credenziali.getEmail())
-                .orElseThrow(() -> new CredenzialiNonValideException(MESSAGGIO_CREDENZIALI));
+        // Controllo utente
+        String email = credenziali.getEmail();
+        Optional<Utente> risultato = utenteDao.trovaPerEmail(email);
+        if (risultato.isEmpty()) {
+            throw new CredenzialiNonValideException(MESSAGGIO_CREDENZIALI);
+        }
+        Utente utente = risultato.get();
 
-        // La password è giusta?
-        if (!utente.verificaPassword(credenziali.getPassword())) {
+        // Controllo password
+        String passwordInserita = credenziali.getPassword();
+        boolean passwordCorretta = utente.verificaPassword(passwordInserita);
+        if (!passwordCorretta) {
             throw new CredenzialiNonValideException(MESSAGGIO_CREDENZIALI);
         }
 

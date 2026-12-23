@@ -44,7 +44,6 @@ public final class Navigatore {
             Parent radice = loader.load();
             finestra.setScene(new Scene(radice));
         } catch (IOException e) {
-            // il file fa parte del programma: se non si carica è un errore nostro, non dell'utente
             throw new UncheckedIOException("Schermata non caricabile: " + fileFxml, e);
         }
         finestra.setTitle("SmashSlot - " + titolo);
