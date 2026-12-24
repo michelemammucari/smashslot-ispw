@@ -76,4 +76,15 @@ public final class Navigatore {
         finestra.sizeToScene(); // ogni schermata ha la sua misura
         finestra.show();
     }
+
+    // mostra il riepilogo dell'ordine
+    void mostraRiepilogo(OrdinaController ordinaController, String emailCliente) {
+        RiepilogoGuiController riepilogo = new RiepilogoGuiController(this, ordinaController, emailCliente);
+        mostra("riepilogo.fxml", riepilogo, "riepilogo");
+    }
+
+    void mostraStatoOrdine(OrdinaController ordinaController, String emailCliente) {
+        StatoOrdineGuiController statoOrdine = new StatoOrdineGuiController(this, ordinaController, emailCliente);
+        mostra("statoOrdine.fxml", statoOrdine, "il tuo ordine");
+    }
 }

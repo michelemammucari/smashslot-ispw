@@ -148,4 +148,15 @@ public final class CarrelloGuiController {
         int minuti = prodotto.getTempoMinuti();
         return nome + " - " + prezzo + " (" + minuti + " min)";
     }
+
+    // parte quando si preme "Vai al riepilogo"
+    @FXML
+    private void vaiAlRiepilogo() {
+        List<ProdottoBean> carrello = ordinaController.getCarrello();
+        if (carrello.isEmpty()) {
+            messaggio.setText("Il carrello è vuoto: aggiungi almeno un panino");
+            return;
+        }
+        navigatore.mostraRiepilogo(ordinaController, emailCliente);
+    }
 }

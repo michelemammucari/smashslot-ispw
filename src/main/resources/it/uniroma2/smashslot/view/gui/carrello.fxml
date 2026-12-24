@@ -28,6 +28,7 @@
     <HBox spacing="10">
         <Button text="Aggiungi al carrello" defaultButton="true" onAction="#aggiungi"/>
         <Button text="Annulla ordine" onAction="#annulla"/>
+        <Button text="Vai al riepilogo" onAction="#vaiAlRiepilogo"/>
     </HBox>
     <Label fx:id="messaggio" wrapText="true"/>
 </VBox>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="12" prefWidth="600" prefHeight="480">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+    <Label text="Riepilogo dell'ordine" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <ListView fx:id="listaProdotti" prefHeight="150"/>
+    <Label fx:id="sconto"/>
+    <Label fx:id="totale" style="-fx-font-weight: bold;"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Voucher"/>
+        <TextField fx:id="campoVoucher" onAction="#applicaVoucher"/>
+        <Button text="Applica" onAction="#applicaVoucher"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Orario di ritiro"/>
+        <ComboBox fx:id="sceltaOrario"/>
+    </HBox>
+    <HBox spacing="10">
+        <Button fx:id="pulsanteConferma" text="Conferma e paga" onAction="#conferma"/>
+        <Button text="Annulla ordine" onAction="#annulla"/>
+    </HBox>
+    <Label fx:id="messaggio" wrapText="true"/>
+</VBox>
