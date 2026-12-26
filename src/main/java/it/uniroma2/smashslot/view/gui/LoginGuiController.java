@@ -50,4 +50,9 @@ public final class LoginGuiController {
             messaggio.setText(e.getMessage());
         }
     }
+
+    @FXML
+    private void apriAltraFinestra() {
+        navigatore.apriAltraFinestra();
+    }
 }

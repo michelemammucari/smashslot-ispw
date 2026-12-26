@@ -13,5 +13,6 @@
     <Label fx:id="orarioRitiro"/>
     <Label fx:id="totale"/>
     <Label fx:id="stato"/>
+    <Label fx:id="avviso" wrapText="true" style="-fx-font-weight: bold;"/>
     <Button text="Nuovo ordine" onAction="#nuovoOrdine"/>
 </VBox>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" spacing="12" prefWidth="700" prefHeight="420">
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+    <Label text="Coda della cucina" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+    <ListView fx:id="listaCoda" prefHeight="240"/>
+    <HBox spacing="10">
+        <Button fx:id="pulsanteAvanza" onAction="#avanza"/>
+        <Button text="Esci" onAction="#esci"/>
+    </HBox>
+    <Label fx:id="messaggio" wrapText="true"/>
+</VBox>

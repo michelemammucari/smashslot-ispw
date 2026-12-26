@@ -2,6 +2,7 @@ package it.uniroma2.smashslot.view.gui;
 
 import it.uniroma2.smashslot.bean.RicevutaBean;
 import it.uniroma2.smashslot.controller.OrdinaController;
+import it.uniroma2.smashslot.observer.Osservatore;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
@@ -10,7 +11,10 @@ import java.util.Objects;
 
 import static it.uniroma2.smashslot.view.Formattatore.euro;
 
-public final class StatoOrdineGuiController {
+public final class StatoOrdineGuiController implements Osservatore, SchermataChiudibile {
+    // Mostra la ricevuta e avvisa il cliente quando l'ordine è pronto
+    private static final String STATO_PRONTO = "PRONTO";
+
     private final Navigatore navigatore;
     private final OrdinaController ordinaController;
     private final String emailCliente;
@@ -23,6 +27,8 @@ public final class StatoOrdineGuiController {
     private Label totale;
     @FXML
     private Label stato;
+    @FXML
+    private Label avviso;
 
     public StatoOrdineGuiController(Navigatore navigatore, OrdinaController ordinaController, String emailCliente) {
         this.navigatore = Objects.requireNonNull(navigatore, "Navigatore mancante");
@@ -33,6 +39,18 @@ public final class StatoOrdineGuiController {
     @FXML
     public void initialize() {
         mostraRicevuta();
+        ordinaController.aggiungiOsservatore(this);
+    }
+
+    @Override
+    public void aggiorna() {
+        mostraRicevuta();
+    }
+
+    // chiamato dal navigatore quando si cambia schermata o si chiude la finestra
+    @Override
+    public void chiudi() {
+        ordinaController.rimuoviOsservatore(this);
     }
 
     private void mostraRicevuta() {
@@ -47,11 +65,14 @@ public final class StatoOrdineGuiController {
         orarioRitiro.setText("Ritiro alle " + orario);
         totale.setText("Totale pagato: " + prezzo);
         stato.setText("Stato: " + statoOrdine);
+        if (STATO_PRONTO.equals(statoOrdine)) {
+            avviso.setText("L'ordine n. " + numeroOrdine + " è pronto: puoi ritirarlo!");   // FR-5
+        }
     }
 
     // un ordine nuovo per lo stesso cliente
     @FXML
     private void nuovoOrdine() {
-        navigatore.mostraOrdine(emailCliente);
+        navigatore.apriAltroOrdine(emailCliente);
     }
 }

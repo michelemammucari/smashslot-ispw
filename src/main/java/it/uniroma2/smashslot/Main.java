@@ -2,6 +2,7 @@ package it.uniroma2.smashslot;
 
 import it.uniroma2.smashslot.bean.UtenteBean;
 import it.uniroma2.smashslot.configurazione.Configurazione;
+import it.uniroma2.smashslot.controller.EvadiOrdineController;
 import it.uniroma2.smashslot.controller.OrdinaController;
 import it.uniroma2.smashslot.dao.factory.DaoFactory;
 import it.uniroma2.smashslot.model.Cucina;
@@ -53,7 +54,9 @@ public final class Main {
         Supplier<OrdinaController> nuovoOrdine = () -> new OrdinaController(cucina, pagamento, orologio);
 
         if (interfaccia.get() == TipoInterfaccia.GUI) {
-            avviaGui(nuovoOrdine);
+            // questo invece è uno solo per tutti: non ha uno stato suo, la coda sta nella cucina
+            EvadiOrdineController evadiOrdine = new EvadiOrdineController(cucina);
+            avviaGui(nuovoOrdine, evadiOrdine);
         } else {
             avviaCli(nuovoOrdine, out);
         }
@@ -71,11 +74,11 @@ public final class Main {
         }
     }
 
-    // avvia JavaFX e gli fa aprire la finestra del login; il programma finisce quando si chiude la finestra
-    private static void avviaGui(Supplier<OrdinaController> nuovoOrdine) {
+    // avvia JavaFX e gli fa aprire la finestra del login; il programma finisce quando si chiude l'ultima finestra
+    private static void avviaGui(Supplier<OrdinaController> nuovoOrdine, EvadiOrdineController evadiOrdine) {
         Platform.startup(() -> {
             Stage finestra = new Stage();
-            Navigatore navigatore = new Navigatore(finestra, nuovoOrdine);
+            Navigatore navigatore = new Navigatore(finestra, nuovoOrdine, evadiOrdine);
             navigatore.mostraLogin();
         });
     }

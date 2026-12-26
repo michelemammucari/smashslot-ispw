@@ -18,4 +18,5 @@
     <PasswordField fx:id="campoPassword"/>
     <Button text="Accedi" defaultButton="true" onAction="#accedi"/>
     <Label fx:id="messaggio" wrapText="true"/>
+    <Button text="Apri un'altra finestra" onAction="#apriAltraFinestra"/>
 </VBox>

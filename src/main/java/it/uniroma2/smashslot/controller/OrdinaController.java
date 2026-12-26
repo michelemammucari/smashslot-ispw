@@ -23,6 +23,7 @@ import it.uniroma2.smashslot.model.Ruolo;
 import it.uniroma2.smashslot.model.StatoOrdine;
 import it.uniroma2.smashslot.model.Utente;
 import it.uniroma2.smashslot.model.Voucher;
+import it.uniroma2.smashslot.observer.Osservatore;
 import it.uniroma2.smashslot.pagamento.ServizioPagamento;
 
 import java.time.Clock;
@@ -307,5 +308,14 @@ public final class OrdinaController {
             throw new IllegalArgumentException(messaggio);
         }
         return valore;
+    }
+
+    // la schermata del cliente osserva la cucina per sapere quando l'ordine è pronto
+    public void aggiungiOsservatore(Osservatore osservatore) {
+        cucina.aggiungiOsservatore(osservatore);
+    }
+
+    public void rimuoviOsservatore(Osservatore osservatore) {
+        cucina.rimuoviOsservatore(osservatore);
     }
 }
