@@ -7,6 +7,7 @@ import it.uniroma2.smashslot.controller.OrdinaController;
 import it.uniroma2.smashslot.exception.OrarioRitiroNonValidoException;
 import it.uniroma2.smashslot.exception.PagamentoRifiutatoException;
 import it.uniroma2.smashslot.exception.VoucherNonValidoException;
+import javafx.animation.PauseTransition;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -14,16 +15,19 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Button;
+import javafx.util.Duration;
 
 import java.time.LocalTime;
 import java.util.List;
 
 import static it.uniroma2.smashslot.view.Formattatore.euro;
 
-public final class RiepilogoGuiController {
+public final class RiepilogoGuiController implements SchermataChiudibile{
     private final Navigatore navigatore;
     private final OrdinaController ordinaController;
     private final String emailCliente;
+
+    private final PauseTransition timer;   // scade dopo 5 minuti senza una scelta
 
     @FXML
     private ListView<String> listaProdotti;
@@ -47,6 +51,9 @@ public final class RiepilogoGuiController {
         this.navigatore = navigatore;
         this.ordinaController = ordinaController;
         this.emailCliente = emailCliente;
+        int minuti = ordinaController.getMinutiValiditaRiepilogo();
+        this.timer = new PauseTransition(Duration.minutes(minuti));
+        this.timer.setOnFinished(evento -> aggiornaOrari());
     }
 
     @FXML
@@ -72,6 +79,7 @@ public final class RiepilogoGuiController {
         mostraSconto(riepilogo);
         mostraTotale(riepilogo);
         mostraOrari(riepilogo);
+        timer.playFromStart();   // orari nuovi: i 5 minuti ripartono
     }
 
     private void mostraSconto(RiepilogoBean riepilogo) {
@@ -93,9 +101,22 @@ public final class RiepilogoGuiController {
     private void mostraOrari(RiepilogoBean riepilogo) {
         List<LocalTime> orari = riepilogo.getOrariSelezionabili();
         LocalTime orarioProposto = riepilogo.getOrarioProposto();
+        LocalTime sceltaPrecedente = sceltaOrario.getValue();   // null la prima volta
         ObservableList<LocalTime> vociMenu = sceltaOrario.getItems();
         vociMenu.setAll(orari);
-        sceltaOrario.setValue(orarioProposto);
+        if (sceltaPrecedente != null && orari.contains(sceltaPrecedente)) {
+            sceltaOrario.setValue(sceltaPrecedente);   // vale ancora: non la cambio di nascosto
+        } else {
+            sceltaOrario.setValue(orarioProposto);
+        }
+    }
+
+    //il cliente non ha scelto in tempo
+    private void aggiornaOrari() {
+        RiepilogoBean aggiornato = ordinaController.preparaRiepilogo();
+        mostraRiepilogo(aggiornato);
+        int minuti = ordinaController.getMinutiValiditaRiepilogo();
+        messaggio.setText("Sono passati " + minuti + " minuti: ecco gli orari aggiornati");
     }
 
     // parte quando si preme "Applica" (o Invio nel campo del voucher)
@@ -115,6 +136,12 @@ public final class RiepilogoGuiController {
             String motivo = e.getMessage();
             messaggio.setText(motivo);
         }
+    }
+
+    // chiamato dal navigatore quando si cambia schermata o si chiude la finestra
+    @Override
+    public void chiudi() {
+        timer.stop();
     }
 
     // parte quando si preme "Conferma e paga"
@@ -142,6 +169,7 @@ public final class RiepilogoGuiController {
         } catch (VoucherNonValidoException e) {
             // questo ordine non può più andare avanti
             pulsanteConferma.setDisable(true);
+            timer.stop();
             String motivo = e.getMessage();
             messaggio.setText(motivo + ": annulla l'ordine e ricomincia");
         }

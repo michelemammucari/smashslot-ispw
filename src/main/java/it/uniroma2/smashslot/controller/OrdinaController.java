@@ -27,7 +27,9 @@ import it.uniroma2.smashslot.observer.Osservatore;
 import it.uniroma2.smashslot.pagamento.ServizioPagamento;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -43,12 +45,15 @@ public final class OrdinaController {
     private final VoucherDao voucherDao;
     private final OrdineDao ordineDao;
 
-    // stato di questa istanza di UC-1
     private Utente cliente;
     private List<ProdottoBase> prodottiBase;
     private List<Aggiunta> aggiunte;
     private final List<Prodotto> carrello = new ArrayList<>();
     private Ordine ordine;
+    private Instant istanteRiepilogo;   // quando ho calcolato gli ultimi orari
+
+    // dopo questi minuti gli orari proposti vanno ricalcolati
+    private static final int LIMITAZIONE_MINUTI = 5;
 
     public OrdinaController(Cucina cucina, ServizioPagamento servizioPagamento, Clock orologio) {
         this(cucina, servizioPagamento, orologio,
@@ -180,7 +185,19 @@ public final class OrdinaController {
         return creaRiepilogo();
     }
 
-    // verificare → pagare → modificare
+    public int getMinutiValiditaRiepilogo() {
+        return LIMITAZIONE_MINUTI;
+    }
+
+    // vero se sono passati 5 minuti dagli ultimi orari calcolati
+    public boolean isRiepilogoScaduto() {
+        verificaDaConfermare();
+        Instant scadenza = istanteRiepilogo.plus(LIMITAZIONE_MINUTI, ChronoUnit.MINUTES);
+        Instant adesso = orologio.instant();
+        return !adesso.isBefore(scadenza);
+    }
+
+    // verificare -> pagare -> modificare
     public RicevutaBean confermaOrdine(OrdineBean dati)
             throws OrarioRitiroNonValidoException, VoucherNonValidoException, PagamentoRifiutatoException {
         // verifiche: nessuna entity viene modificata
@@ -283,6 +300,7 @@ public final class OrdinaController {
         LocalTime adesso = LocalTime.now(orologio);
         List<LocalTime> orari = cucina.calcolaOrariSelezionabili(ordine, adesso);
         LocalTime orarioProposto = orari.get(0);
+        istanteRiepilogo = orologio.instant();
 
         // Sconto: resta 0 se non c'è un voucher
         int sconto = 0;

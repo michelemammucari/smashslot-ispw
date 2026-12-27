@@ -95,6 +95,7 @@ public final class Navigatore {
     void mostraRiepilogo(OrdinaController ordinaController, String emailCliente) {
         RiepilogoGuiController riepilogo = new RiepilogoGuiController(this, ordinaController, emailCliente);
         mostra("riepilogo.fxml", riepilogo, "riepilogo");
+        schermataAperta = riepilogo;   // così il timer si ferma quando si esce
     }
 
     void mostraStatoOrdine(OrdinaController ordinaController, String emailCliente) {

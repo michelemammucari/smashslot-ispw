@@ -137,9 +137,13 @@ public final class OrdinaCliController {
             throws VoucherNonValidoException {
         RiepilogoBean attuale = riepilogo;
         while (true) {
+            attuale = aggiornaSeScaduto(controller, attuale);
             Optional<LocalTime> orario = scegliOrario(attuale);
             if (orario.isEmpty()) {
                 return Optional.empty();
+            }
+            if (controller.isRiepilogoScaduto()) {
+                continue;   // ci ha messo troppo: torno su, ricalcolo e richiedo l'orario
             }
             OrdineBean dati = new OrdineBean();
             dati.setOrarioScelto(orario.get());
@@ -156,6 +160,17 @@ public final class OrdinaCliController {
             }
         }
     }
+
+    // Dopo 5 minuti gli orari non valgono più -> ricalcolo degli orari
+    private RiepilogoBean aggiornaSeScaduto(OrdinaController controller, RiepilogoBean riepilogo) {
+        if (!controller.isRiepilogoScaduto()) {
+            return riepilogo;
+        }
+        int minuti = controller.getMinutiValiditaRiepilogo();
+        out.println("Sono passati " + minuti + " minuti: ecco gli orari aggiornati.");
+        return controller.preparaRiepilogo();
+    }
+
 
     // mostra gli orari numerati: con Invio si prende quello proposto, con un numero uno della lista
     private Optional<LocalTime> scegliOrario(RiepilogoBean riepilogo) {

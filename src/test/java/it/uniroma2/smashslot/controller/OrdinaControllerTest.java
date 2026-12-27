@@ -25,6 +25,8 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -43,14 +45,16 @@ class OrdinaControllerTest {
     private final List<Integer> addebiti = new ArrayList<>();
     private Cucina cucina;
     private VoucherDaoSpia voucherDao;
-    private Clock orologio;
+    private OrologioFinto orologio;
 
     @BeforeEach
     void preparaScenario() {
         // ricreo tutto prima di ogni test, così un test non si porta dietro i dati di quello prima
         cucina = new Cucina(60);
         voucherDao = new VoucherDaoSpia();
-        orologio = Clock.fixed(LocalDateTime.of(2026, 12, 18, 18, 0).atZone(ROMA).toInstant(), ROMA);
+        LocalDateTime inizio = LocalDateTime.of(2026, 12, 18, 18, 0);
+        Instant istanteIniziale = inizio.atZone(ROMA).toInstant();
+        orologio = new OrologioFinto(istanteIniziale);
     }
 
     @Test
@@ -140,8 +144,23 @@ class OrdinaControllerTest {
         assertThrows(IllegalArgumentException.class, () -> controller.avviaOrdine(CUOCO));
     }
 
-    // metodi di supporto ai test
+    @Test
+    void riepilogoScadeDopoCinqueMinuti() {
+        OrdinaController controller = nuovoController(pagamentoApprovato());
+        RiepilogoBean primo = preparaOrdine(controller, "Smash Classic");
 
+        orologio.avanti(4);
+        assertFalse(controller.isRiepilogoScaduto());
+
+        orologio.avanti(1);
+        assertTrue(controller.isRiepilogoScaduto());
+
+        RiepilogoBean aggiornato = controller.preparaRiepilogo();
+        assertFalse(controller.isRiepilogoScaduto());   // orari nuovi, i 5 minuti ripartono
+        assertEquals(primo.getOrarioProposto().plusMinutes(5), aggiornato.getOrarioProposto());
+    }
+
+    // metodi di supporto ai test
     private OrdinaController nuovoController(ServizioPagamento pagamento) {
         return new OrdinaController(cucina, pagamento, orologio,
                 new UtenteDaoDemo(), new CatalogoDaoDemo(), voucherDao, new OrdineDaoDemo());
@@ -174,6 +193,34 @@ class OrdinaControllerTest {
 
     private Voucher voucher(String codice) {
         return voucherDao.trovaPerCodice(codice).orElseThrow();
+    }
+
+    // orologio fermo, che va avanti solo quando lo dice il test
+    private static final class OrologioFinto extends Clock {
+        private Instant istante;
+
+        OrologioFinto(Instant istante) {
+            this.istante = istante;
+        }
+
+        void avanti(int minuti) {
+            istante = istante.plus(minuti, ChronoUnit.MINUTES);
+        }
+
+        @Override
+        public Instant instant() {
+            return istante;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ROMA;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zona) {
+            throw new UnsupportedOperationException("Non serve nei test");
+        }
     }
 
     // Fa le stesse cose del VoucherDao demo, ma conta quante volte viene chiamato aggiorna.
