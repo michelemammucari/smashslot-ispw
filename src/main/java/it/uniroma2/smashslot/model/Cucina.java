@@ -8,7 +8,7 @@ import java.util.List;
 import java.time.temporal.ChronoUnit;
 
 public class Cucina extends Osservabile {
-    private static final int PASSO_MINUTI = 10;
+    private static final int PASSO_MINUTI = 5;
     private final int finestraPrenotazioneMinuti;
     private final List<Ordine> coda = new ArrayList<>();
 
@@ -35,11 +35,14 @@ public class Cucina extends Osservabile {
             throw new IllegalArgumentException("Orario corrente mancante");
         }
 
+        //calcolo del primo orario in cui il cliente può ritirare l'ordine
         int minuti = ordine.getTempoPreparazione();
         for (Ordine ordineCoda : coda) {
             minuti += ordineCoda.getTempoPreparazione();
         }
-        return adesso.truncatedTo(ChronoUnit.MINUTES).plusMinutes(minuti);
+        LocalTime adessoAlMinuto = adesso.truncatedTo(ChronoUnit.MINUTES); //toglie i secondi
+        LocalTime fineLavoro = adessoAlMinuto.plusMinutes(minuti);
+        return arrotonda(fineLavoro); //arrotonda al multiplo di 5 con il metodo arrotonda
     }
 
     public List<LocalTime> calcolaOrariSelezionabili(Ordine ordine, LocalTime adesso) {
@@ -59,12 +62,18 @@ public class Cucina extends Osservabile {
         if (orario == null) {
             throw new IllegalArgumentException("Orario di ritiro mancante");
         }
-        LocalTime primo = calcolaPrimoOrarioDisponibile(ordine, adesso);
-        LocalTime ultimo = primo.plusMinutes(finestraPrenotazioneMinuti);
-        if (ultimo.isBefore(primo)) {   // la finestra passerebbe la mezzanotte: la chiudo a fine giornata
-            ultimo = LocalTime.MAX;
+        List<LocalTime> orari = calcolaOrariSelezionabili(ordine, adesso);
+        return orari.contains(orario);
+    }
+
+    // porta l'orario al multiplo di 5 minuti uguale o successivo
+    private static LocalTime arrotonda(LocalTime orario) {
+        int resto = orario.getMinute() % PASSO_MINUTI;
+        if (resto == 0) {
+            return orario;
         }
-        return !orario.isBefore(primo) && !orario.isAfter(ultimo);
+        int mancanti = PASSO_MINUTI - resto;
+        return orario.plusMinutes(mancanti);
     }
 
     public void accoda(Ordine ordine) {
