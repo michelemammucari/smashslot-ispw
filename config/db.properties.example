@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/smashslot
+db.utente=smashslot_app
+db.password=METTI_QUI_LA_PASSWORD
