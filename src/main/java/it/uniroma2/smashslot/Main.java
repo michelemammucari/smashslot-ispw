@@ -5,6 +5,7 @@ import it.uniroma2.smashslot.configurazione.Configurazione;
 import it.uniroma2.smashslot.controller.EvadiOrdineController;
 import it.uniroma2.smashslot.controller.OrdinaController;
 import it.uniroma2.smashslot.dao.factory.DaoFactory;
+import it.uniroma2.smashslot.exception.PersistenzaException;
 import it.uniroma2.smashslot.model.Cucina;
 import it.uniroma2.smashslot.model.Ruolo;
 import it.uniroma2.smashslot.pagamento.PagamentoSimulatoAdapter;
@@ -16,7 +17,6 @@ import it.uniroma2.smashslot.view.cli.OrdinaCliController;
 import it.uniroma2.smashslot.view.gui.Navigatore;
 import javafx.application.Platform;
 import javafx.stage.Stage;
-
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -62,14 +62,14 @@ public final class Main {
         }
     }
 
-    // persistenza e interfaccia: se una delle due è sbagliata stampo il motivo invece dello stack trace
+    // persistenza e interfaccia: se una delle due è sbagliata, o il database non risponde, stampo il motivo invece dello stack trace
     private static Optional<TipoInterfaccia> leggiConfigurazione(PrintStream out) {
         try {
             DaoFactory.getInstance();
             return Optional.of(Configurazione.leggiScelta(CHIAVE_INTERFACCIA, TipoInterfaccia.class));
-        } catch (IllegalStateException e) {
+        } catch (IllegalStateException | PersistenzaException e) {
             out.println("Avvio impossibile. " + e.getMessage());
-            out.println("Correggi config/smashslot.properties e riavvia.");
+            out.println("Controlla i file nella cartella config e riavvia.");
             return Optional.empty();
         }
     }

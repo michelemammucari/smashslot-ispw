@@ -19,7 +19,8 @@ public abstract class DaoFactory {
             TipoPersistenza tipo = Configurazione.leggiScelta(CHIAVE_PERSISTENZA, TipoPersistenza.class);
             instance = switch (tipo) {
                 case DEMO -> new DemoDaoFactory();
-                case FS, DB -> throw new IllegalStateException("Persistenza non ancora disponibile: " + tipo);
+                case DB -> new DbDaoFactory();
+                case FS -> throw new IllegalStateException("Persistenza non ancora disponibile: " + tipo);
             };
         }
         return instance;
