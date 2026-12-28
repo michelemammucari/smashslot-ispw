@@ -1,15 +1,12 @@
 package it.uniroma2.smashslot.dao.demo;
 
-import it.uniroma2.smashslot.dao.UtenteDao;
+import it.uniroma2.smashslot.dao.memoria.UtenteDaoMemoria;
 import it.uniroma2.smashslot.model.Ruolo;
 import it.uniroma2.smashslot.model.Utente;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
 
-public final class UtenteDaoDemo implements UtenteDao {
-    private final Map<String, Utente> utenti = new LinkedHashMap<>();
+public final class UtenteDaoDemo extends UtenteDaoMemoria {
 
     public UtenteDaoDemo() {
         salva(new Utente("mike@example.com", "1234", "mike", Ruolo.CLIENTE));
@@ -18,21 +15,12 @@ public final class UtenteDaoDemo implements UtenteDao {
     }
 
     @Override
-    public Optional<Utente> trovaPerEmail(String email) {
-        if (email == null) {
-            throw new IllegalArgumentException("Email mancante");
-        }
-        return Optional.ofNullable(utenti.get(email));
+    protected Optional<Utente> carica(String email) {
+        return Optional.empty();
     }
 
     @Override
-    public void salva(Utente utente) {
-        if (utente == null) {
-            throw new IllegalArgumentException("Utente mancante");
-        }
-        if (utenti.containsKey(utente.getEmail())) {
-            throw new IllegalStateException("Utente già presente: " + utente.getEmail());
-        }
-        utenti.put(utente.getEmail(), utente);
+    protected void inserisci(Utente utente) {
+        // basta la memoria
     }
 }
