@@ -33,4 +33,7 @@ public abstract class DaoFactory {
     public abstract VoucherDao creaVoucherDao();
 
     public abstract OrdineDao creaOrdineDao();
+
+    // da chiamare quando il programma finisce
+    public abstract void chiudi();
 }

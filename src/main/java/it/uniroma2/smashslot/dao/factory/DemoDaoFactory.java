@@ -38,4 +38,9 @@ public final class DemoDaoFactory extends DaoFactory {
     public OrdineDao creaOrdineDao() {
         return ordineDao;
     }
+
+    @Override
+    public void chiudi() {
+        // in memoria non c'è niente da chiudere
+    }
 }

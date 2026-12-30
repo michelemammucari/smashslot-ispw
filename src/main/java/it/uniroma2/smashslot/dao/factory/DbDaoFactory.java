@@ -8,7 +8,7 @@ import it.uniroma2.smashslot.dao.db.CatalogoDaoDb;
 import it.uniroma2.smashslot.dao.db.ConnessioneDb;
 import it.uniroma2.smashslot.dao.db.UtenteDaoDb;
 import it.uniroma2.smashslot.dao.db.VoucherDaoDb;
-import it.uniroma2.smashslot.dao.demo.OrdineDaoDemo;
+import it.uniroma2.smashslot.dao.db.OrdineDaoDb;
 import it.uniroma2.smashslot.exception.PersistenzaException;
 
 import java.sql.SQLException;
@@ -18,8 +18,8 @@ public final class DbDaoFactory extends DaoFactory {
     private final CatalogoDao catalogoDao = new CatalogoDaoDb();
     private final VoucherDao voucherDao = new VoucherDaoDb();
 
-    // provvisorio: gli ordini restano in memoria, il DAO su database arriva dopo
-    private final OrdineDao ordineDao = new OrdineDaoDemo();
+    // va dopo gli altri tre: li riceve già creati
+    private final OrdineDao ordineDao = new OrdineDaoDb(utenteDao, catalogoDao, voucherDao);
 
     DbDaoFactory() {
         verificaConnessione();
@@ -43,6 +43,15 @@ public final class DbDaoFactory extends DaoFactory {
     @Override
     public OrdineDao creaOrdineDao() {
         return ordineDao;
+    }
+
+    @Override
+    public void chiudi() {
+        try {
+            ConnessioneDb.getInstance().chiudi();
+        } catch (SQLException e) {
+            throw new PersistenzaException("Chiusura del database non riuscita", e);
+        }
     }
 
     // se il database non risponde lo scopro all'avvio, non a metà di un ordine

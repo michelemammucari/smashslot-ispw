@@ -48,7 +48,7 @@ class OrdinaControllerTest {
 
     private final List<Integer> addebiti = new ArrayList<>();
     private Cucina cucina;
-    private VoucherDaoSpia voucherDao;
+    private VoucherDao voucherDao;
     private OrdineDao ordineDao;
     private OrologioFinto orologio;
 
@@ -56,7 +56,7 @@ class OrdinaControllerTest {
     void preparaScenario() {
         // ricreo tutto prima di ogni test, così un test non si porta dietro i dati di quello prima
         cucina = new Cucina(60);
-        voucherDao = new VoucherDaoSpia();
+        voucherDao = new VoucherDaoDemo();
         ordineDao = new OrdineDaoDemo();
         LocalDateTime inizio = LocalDateTime.of(2026, 12, 18, 18, 0);
         Instant istanteIniziale = inizio.atZone(ROMA).toInstant();
@@ -90,7 +90,6 @@ class OrdinaControllerTest {
         assertEquals(500, riepilogo.getScontoCentesimi());
         assertEquals(List.of(500), addebiti);
         assertFalse(voucher(VOUCHER_VALIDO).isUtilizzabile());
-        assertEquals(1, voucherDao.getAggiornamenti());   // non basta modificarlo, va anche salvato
     }
 
     @Test
@@ -114,7 +113,6 @@ class OrdinaControllerTest {
         // il pagamento è fallito, quindi l'ordine non deve aver lasciato tracce
         assertTrue(cucina.getCoda().isEmpty());
         assertTrue(voucher(VOUCHER_VALIDO).isUtilizzabile());
-        assertEquals(0, voucherDao.getAggiornamenti());
         assertThrows(IllegalStateException.class, controller::leggiRicevuta);
     }
 
@@ -241,33 +239,6 @@ class OrdinaControllerTest {
         @Override
         public Clock withZone(ZoneId zona) {
             throw new UnsupportedOperationException("Non serve nei test");
-        }
-    }
-
-    // Fa le stesse cose del VoucherDao demo, ma conta quante volte viene chiamato aggiorna.
-    // In demo aggiorna non cambia niente di visibile: è l'unico modo per sapere se il controller lo chiama.
-    private static final class VoucherDaoSpia implements VoucherDao {
-        private final VoucherDao reale = new VoucherDaoDemo();
-        private int aggiornamenti;
-
-        @Override
-        public Optional<Voucher> trovaPerCodice(String codice) {
-            return reale.trovaPerCodice(codice);
-        }
-
-        @Override
-        public void salva(Voucher voucher) {
-            reale.salva(voucher);
-        }
-
-        @Override
-        public void aggiorna(Voucher voucher) {
-            aggiornamenti++;
-            reale.aggiorna(voucher);
-        }
-
-        int getAggiornamenti() {
-            return aggiornamenti;
         }
     }
 

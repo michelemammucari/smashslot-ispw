@@ -200,7 +200,6 @@ public final class OrdinaController {
     // verificare -> pagare -> modificare
     public RicevutaBean confermaOrdine(OrdineBean dati)
             throws OrarioRitiroNonValidoException, VoucherNonValidoException, PagamentoRifiutatoException {
-        // verifiche: nessuna entity viene modificata
         verificaDaConfermare();
         if (dati == null) {
             throw new IllegalArgumentException("Dati dell'ordine mancanti");
@@ -233,9 +232,8 @@ public final class OrdinaController {
         ordine.conferma(numero, orario);
         if (voucher != null) {
             voucher.segnaUsato();
-            voucherDao.aggiorna(voucher);
         }
-        ordineDao.salva(ordine);
+        ordineDao.salva(ordine); // salva anche il voucher
         cucina.accoda(ordine);
         return aRicevuta();
     }

@@ -6,6 +6,7 @@ import it.uniroma2.smashslot.bean.RiepilogoBean;
 import it.uniroma2.smashslot.controller.OrdinaController;
 import it.uniroma2.smashslot.exception.OrarioRitiroNonValidoException;
 import it.uniroma2.smashslot.exception.PagamentoRifiutatoException;
+import it.uniroma2.smashslot.exception.PersistenzaException;
 import it.uniroma2.smashslot.exception.VoucherNonValidoException;
 import javafx.animation.PauseTransition;
 import javafx.collections.ObservableList;
@@ -22,7 +23,7 @@ import java.util.List;
 
 import static it.uniroma2.smashslot.view.Formattatore.euro;
 
-public final class RiepilogoGuiController implements SchermataChiudibile{
+public final class RiepilogoGuiController implements SchermataChiudibile {
     private final Navigatore navigatore;
     private final OrdinaController ordinaController;
     private final String emailCliente;
@@ -84,10 +85,10 @@ public final class RiepilogoGuiController implements SchermataChiudibile{
 
     private void mostraSconto(RiepilogoBean riepilogo) {
         int centesimi = riepilogo.getScontoCentesimi();
-        if (centesimi > 0){
+        if (centesimi > 0) {
             String importo = euro(centesimi);
             sconto.setText("Sconto: -" + importo);
-        }else {
+        } else {
             sconto.setText("Sconto: nessuno");
         }
     }
@@ -135,6 +136,9 @@ public final class RiepilogoGuiController implements SchermataChiudibile{
         } catch (VoucherNonValidoException e) {
             String motivo = e.getMessage();
             messaggio.setText(motivo);
+        } catch (PersistenzaException e) {
+            String motivo = e.getMessage();
+            messaggio.setText(motivo + ": riprova tra poco");
         }
     }
 
@@ -172,6 +176,12 @@ public final class RiepilogoGuiController implements SchermataChiudibile{
             timer.stop();
             String motivo = e.getMessage();
             messaggio.setText(motivo + ": annulla l'ordine e ricomincia");
+        } catch (PersistenzaException e) {
+            // non so se il pagamento era già partito: meglio fermarsi che farlo pagare due volte
+            pulsanteConferma.setDisable(true);
+            timer.stop();
+            String motivo = e.getMessage();
+            messaggio.setText(motivo + ": avvisa il personale del chiosco");
         }
     }
 

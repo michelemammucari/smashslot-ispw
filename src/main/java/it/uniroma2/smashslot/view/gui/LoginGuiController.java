@@ -4,6 +4,7 @@ import it.uniroma2.smashslot.bean.CredenzialiBean;
 import it.uniroma2.smashslot.bean.UtenteBean;
 import it.uniroma2.smashslot.controller.LoginController;
 import it.uniroma2.smashslot.exception.CredenzialiNonValideException;
+import it.uniroma2.smashslot.exception.PersistenzaException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -48,6 +49,8 @@ public final class LoginGuiController {
         } catch (CredenzialiNonValideException e) {
             campoPassword.clear();
             messaggio.setText(e.getMessage());
+        } catch (PersistenzaException e) {
+            messaggio.setText(e.getMessage() + ": riprova tra poco");
         }
     }
 

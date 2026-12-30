@@ -33,9 +33,10 @@ public class ProdottoBase implements Prodotto {
         return List.of();
     }
 
+    // Il nome completo è quello del panino base
     @Override
     public String getNome() {
-        return nome;
+        return getNomeBase();
     }
 
     @Override

@@ -2,6 +2,7 @@ package it.uniroma2.smashslot.view.gui;
 
 import it.uniroma2.smashslot.bean.OrdineCucinaBean;
 import it.uniroma2.smashslot.controller.EvadiOrdineController;
+import it.uniroma2.smashslot.exception.PersistenzaException;
 import it.uniroma2.smashslot.observer.Osservatore;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -88,6 +89,10 @@ public class CodaCuocoGuiController implements Osservatore, SchermataChiudibile 
             pulsanteAvanza.setText("Segna pronto");
         }
     }
+    @FXML
+    private void esci() {
+        navigatore.mostraLogin();
+    }
 
     //avanza() fa partire l'avviso della cucina, che chiama aggiorna()
     @FXML
@@ -95,12 +100,13 @@ public class CodaCuocoGuiController implements Osservatore, SchermataChiudibile 
         OrdineCucinaBean primo = coda.get(0);
         int numero = primo.getNumero();
         messaggio.setText("");
-        evadiOrdineController.avanza(numero);
-    }
-
-    @FXML
-    private void esci() {
-        navigatore.mostraLogin();
+        try {
+            evadiOrdineController.avanza(numero);
+        } catch (PersistenzaException e) {
+            // l'ordine è avanzato solo in memoria: nel database resta com'era
+            String motivo = e.getMessage();
+            messaggio.setText(motivo);
+        }
     }
 
     // chiamato dal navigatore quando si cambia schermata o si chiude la finestra

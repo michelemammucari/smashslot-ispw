@@ -17,6 +17,7 @@ import it.uniroma2.smashslot.view.cli.OrdinaCliController;
 import it.uniroma2.smashslot.view.gui.Navigatore;
 import javafx.application.Platform;
 import javafx.stage.Stage;
+
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -45,6 +46,11 @@ public final class Main {
         if (interfaccia.isEmpty()) {
             return;
         }
+
+        // quando il programma finisce, in qualunque modo, chiudo la connessione
+        Thread chiusura = new Thread(() -> DaoFactory.getInstance().chiudi());
+        Runtime.getRuntime().addShutdownHook(chiusura);
+
         // la cucina è una sola e la coda è condivisa da tutti gli ordini
         Cucina cucina = new Cucina(FINESTRA_PRENOTAZIONE_MINUTI);
         ServizioPagamento pagamento = new PagamentoSimulatoAdapter(new GatewayPagamentoSimulato(PLAFOND_CARTA));
@@ -99,6 +105,8 @@ public final class Main {
                 out.println("Schermata " + utente.get().getRuolo().toLowerCase(Locale.ROOT)
                         + " non ancora disponibile.");
             }
+        } catch (PersistenzaException e) {
+            out.println(e.getMessage() + ": avvisa il personale del chiosco.");
         }
     }
 }
