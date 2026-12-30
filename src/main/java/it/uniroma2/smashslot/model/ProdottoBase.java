@@ -1,5 +1,7 @@
 package it.uniroma2.smashslot.model;
 
+import java.util.List;
+
 public class ProdottoBase implements Prodotto {
     private final String nome;
     private final int prezzo;
@@ -18,6 +20,17 @@ public class ProdottoBase implements Prodotto {
         this.nome = nome;
         this.prezzo = prezzo;
         this.tempoPreparazione = tempoPreparazione;
+    }
+
+    @Override
+    public String getNomeBase() {
+        return nome;
+    }
+
+    // un panino base non ha aggiunte
+    @Override
+    public List<String> getNomiAggiunte() {
+        return List.of();
     }
 
     @Override

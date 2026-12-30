@@ -220,6 +220,9 @@ public final class OrdinaController {
             throw new VoucherNonValidoException("Voucher non più valido");
         }
 
+        // il numero lo chiedo prima di pagare: se il database non risponde, non ho ancora addebitato niente
+        int numero = ordineDao.prossimoNumero();
+
         // pagamento: solo se c'è qualcosa da addebitare
         int totale = ordine.getTotale();
         if (totale > 0) {
@@ -227,7 +230,6 @@ public final class OrdinaController {
         }
 
         // modifiche: solo dopo il pagamento
-        int numero = ordineDao.prossimoNumero();
         ordine.conferma(numero, orario);
         if (voucher != null) {
             voucher.segnaUsato();

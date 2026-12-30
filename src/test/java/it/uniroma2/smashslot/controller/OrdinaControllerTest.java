@@ -4,15 +4,19 @@ import it.uniroma2.smashslot.bean.OrdineBean;
 import it.uniroma2.smashslot.bean.RicevutaBean;
 import it.uniroma2.smashslot.bean.RiepilogoBean;
 import it.uniroma2.smashslot.bean.SceltaProdottoBean;
+import it.uniroma2.smashslot.dao.OrdineDao;
 import it.uniroma2.smashslot.dao.VoucherDao;
 import it.uniroma2.smashslot.dao.demo.CatalogoDaoDemo;
 import it.uniroma2.smashslot.dao.demo.OrdineDaoDemo;
 import it.uniroma2.smashslot.dao.demo.UtenteDaoDemo;
 import it.uniroma2.smashslot.dao.demo.VoucherDaoDemo;
+import it.uniroma2.smashslot.dao.memoria.OrdineDaoMemoria;
 import it.uniroma2.smashslot.exception.OrarioRitiroNonValidoException;
 import it.uniroma2.smashslot.exception.PagamentoRifiutatoException;
+import it.uniroma2.smashslot.exception.PersistenzaException;
 import it.uniroma2.smashslot.exception.VoucherNonValidoException;
 import it.uniroma2.smashslot.model.Cucina;
+import it.uniroma2.smashslot.model.Ordine;
 import it.uniroma2.smashslot.model.Voucher;
 import it.uniroma2.smashslot.pagamento.ServizioPagamento;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +49,7 @@ class OrdinaControllerTest {
     private final List<Integer> addebiti = new ArrayList<>();
     private Cucina cucina;
     private VoucherDaoSpia voucherDao;
+    private OrdineDao ordineDao;
     private OrologioFinto orologio;
 
     @BeforeEach
@@ -52,6 +57,7 @@ class OrdinaControllerTest {
         // ricreo tutto prima di ogni test, così un test non si porta dietro i dati di quello prima
         cucina = new Cucina(60);
         voucherDao = new VoucherDaoSpia();
+        ordineDao = new OrdineDaoDemo();
         LocalDateTime inizio = LocalDateTime.of(2026, 12, 18, 18, 0);
         Instant istanteIniziale = inizio.atZone(ROMA).toInstant();
         orologio = new OrologioFinto(istanteIniziale);
@@ -160,10 +166,25 @@ class OrdinaControllerTest {
         assertEquals(primo.getOrarioProposto().plusMinutes(5), aggiornato.getOrarioProposto());
     }
 
+    @Test
+    void databaseSpentoNonAddebita() throws Exception {
+        ordineDao = new OrdineDaoGuasto();   // va messo prima di creare il controller
+        OrdinaController controller = nuovoController(pagamentoApprovato());
+        preparaOrdine(controller, "Smash Crispy");
+        RiepilogoBean riepilogo = controller.applicaVoucher(dati(VOUCHER_VALIDO, null));
+        OrdineBean dati = dati(null, riepilogo.getOrarioProposto());
+
+        assertThrows(PersistenzaException.class, () -> controller.confermaOrdine(dati));
+
+        assertTrue(addebiti.isEmpty());   // il numero si chiede prima di pagare
+        assertTrue(voucher(VOUCHER_VALIDO).isUtilizzabile());
+        assertTrue(cucina.getCoda().isEmpty());
+    }
+
     // metodi di supporto ai test
     private OrdinaController nuovoController(ServizioPagamento pagamento) {
         return new OrdinaController(cucina, pagamento, orologio,
-                new UtenteDaoDemo(), new CatalogoDaoDemo(), voucherDao, new OrdineDaoDemo());
+                new UtenteDaoDemo(), new CatalogoDaoDemo(), voucherDao, ordineDao);
     }
 
     // pagamento finto che accetta sempre e si annota gli importi
@@ -247,6 +268,34 @@ class OrdinaControllerTest {
 
         int getAggiornamenti() {
             return aggiornamenti;
+        }
+    }
+
+    // DAO degli ordini con il database spento: si ferma già alla richiesta del numero
+    private static final class OrdineDaoGuasto extends OrdineDaoMemoria {
+        @Override
+        protected int ultimoNumeroSalvato() {
+            throw new PersistenzaException("Database spento", null);
+        }
+
+        @Override
+        protected Optional<Ordine> carica(int numero) {
+            return Optional.empty();
+        }
+
+        @Override
+        protected List<Integer> caricaNumeriNonPronti() {
+            return List.of();
+        }
+
+        @Override
+        protected void inserisci(Ordine ordine) {
+            // non ci si arriva
+        }
+
+        @Override
+        protected void modifica(Ordine ordine) {
+            // non ci si arriva
         }
     }
 }
