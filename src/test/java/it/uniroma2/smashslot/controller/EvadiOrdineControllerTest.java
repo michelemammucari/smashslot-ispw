@@ -120,6 +120,33 @@ class EvadiOrdineControllerTest {
         cucina.accoda(ordine);
     }
 
+    @Test
+    void codaRicaricataDopoIlRiavvio() {
+        accodaOrdine(1);
+        accodaOrdine(2);
+        accodaOrdine(3);
+        controller.avanza(1);
+        controller.avanza(1);   // 1 è PRONTO
+        controller.avanza(2);   // 2 è IN_PREPARAZIONE
+
+        // riavvio: cucina vuota, stesso DAO
+        Cucina cucinaNuova = new Cucina(60);
+        EvadiOrdineController dopoIlRiavvio = new EvadiOrdineController(cucinaNuova, ordineDao);
+        dopoIlRiavvio.ricaricaCoda();
+
+        List<OrdineCucinaBean> coda = dopoIlRiavvio.getCoda();
+        assertEquals(2, coda.size());
+        OrdineCucinaBean primo = coda.get(0);
+        OrdineCucinaBean secondo = coda.get(1);
+        assertEquals(2, primo.getNumero());
+        assertEquals("IN_PREPARAZIONE", primo.getStato());
+        assertEquals(3, secondo.getNumero());
+
+        // il cuoco riprende da dove era rimasto
+        dopoIlRiavvio.avanza(2);
+        assertEquals(1, dopoIlRiavvio.getCoda().size());
+    }
+
     // conta quante volte viene avvisato
     private static final class OsservatoreSpia implements Osservatore {
         private int avvisi;

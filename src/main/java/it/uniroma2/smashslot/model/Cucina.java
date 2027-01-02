@@ -103,4 +103,24 @@ public class Cucina extends Osservabile {
         }
         notificaOsservatori();
     }
+
+    // all'avvio: rimette in coda gli ordini rimasti da preparare, nell'ordine in cui li riceve
+    public void ricarica(List<Ordine> ordini) {
+        if (ordini == null) {
+            throw new IllegalArgumentException("Ordini mancanti");
+        }
+        if (!coda.isEmpty()) {
+            throw new IllegalStateException("Coda già caricata");
+        }
+        for (Ordine ordine : ordini) {
+            StatoOrdine stato = ordine.getStato();
+            if (stato != StatoOrdine.IN_CODA && stato != StatoOrdine.IN_PREPARAZIONE) {
+                throw new IllegalArgumentException("Ordine non da preparare: " + ordine.getNumero());
+            }
+        }
+        coda.addAll(ordini);
+        notificaOsservatori();
+    }
+
+
 }

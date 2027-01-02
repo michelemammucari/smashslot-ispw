@@ -53,6 +53,13 @@ public final class Main {
 
         // la cucina è una sola e la coda è condivisa da tutti gli ordini
         Cucina cucina = new Cucina(FINESTRA_PRENOTAZIONE_MINUTI);
+
+        EvadiOrdineController evadiOrdine = new EvadiOrdineController(cucina);
+        boolean codaPronta = ricaricaCoda(evadiOrdine, out);
+        if (!codaPronta) {
+            return;
+        }
+
         ServizioPagamento pagamento = new PagamentoSimulatoAdapter(new GatewayPagamentoSimulato(PLAFOND_CARTA));
         Clock orologio = Clock.systemDefaultZone();
         // non passo un controller ma il modo di crearne uno: ogni ordine ne vuole uno nuovo,
@@ -60,8 +67,6 @@ public final class Main {
         Supplier<OrdinaController> nuovoOrdine = () -> new OrdinaController(cucina, pagamento, orologio);
 
         if (interfaccia.get() == TipoInterfaccia.GUI) {
-            // questo invece è uno solo per tutti: non ha uno stato suo, la coda sta nella cucina
-            EvadiOrdineController evadiOrdine = new EvadiOrdineController(cucina);
             avviaGui(nuovoOrdine, evadiOrdine);
         } else {
             avviaCli(nuovoOrdine, out);
@@ -77,6 +82,17 @@ public final class Main {
             out.println("Avvio impossibile. " + e.getMessage());
             out.println("Controlla i file nella cartella config e riavvia.");
             return Optional.empty();
+        }
+    }
+
+    // Gli ordini già in coda spostano in avanti gli orari di ritiro
+    private static boolean ricaricaCoda(EvadiOrdineController evadiOrdine, PrintStream out) {
+        try {
+            evadiOrdine.ricaricaCoda();
+            return true;
+        } catch (IllegalStateException | PersistenzaException e) {
+            out.println("Avvio impossibile. " + e.getMessage());
+            return false;
         }
     }
 

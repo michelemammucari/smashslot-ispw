@@ -28,6 +28,12 @@ public class EvadiOrdineController {
         this.ordineDao = Objects.requireNonNull(ordineDao, "OrdineDao mancante");
     }
 
+    // Gli ordini pagati e non ancora pronti tornano in coda
+    public void ricaricaCoda() {
+        List<Ordine> nonPronti = ordineDao.trovaNonPronti();
+        cucina.ricarica(nonPronti);
+    }
+
     private List<String> nomiProdotti(Ordine ordine) {
         List<String> nomi = new ArrayList<>();
         for (Prodotto prodotto : ordine.getProdotti()) {

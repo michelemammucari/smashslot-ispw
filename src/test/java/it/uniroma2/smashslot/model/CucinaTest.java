@@ -86,4 +86,16 @@ class CucinaTest {
         Prodotto panino = new ProdottoBase("Smash Classic", 500, 10);
         return new Ordine(cliente, List.of(panino));
     }
+
+    @Test
+    void ordineProntoNonTornaInCoda() {
+        ordine.conferma(1, LocalTime.of(18, 10));
+        ordine.avanza();   // IN_PREPARAZIONE
+        ordine.avanza();   // PRONTO
+        List<Ordine> ordini = List.of(ordine);
+
+        assertThrows(IllegalArgumentException.class, () -> cucina.ricarica(ordini));
+
+        assertTrue(cucina.getCoda().isEmpty());
+    }
 }
