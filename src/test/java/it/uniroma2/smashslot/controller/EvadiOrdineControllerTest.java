@@ -3,6 +3,7 @@ package it.uniroma2.smashslot.controller;
 import it.uniroma2.smashslot.bean.OrdineCucinaBean;
 import it.uniroma2.smashslot.dao.OrdineDao;
 import it.uniroma2.smashslot.dao.demo.OrdineDaoDemo;
+import it.uniroma2.smashslot.dao.demo.VoucherDaoDemo;
 import it.uniroma2.smashslot.model.Cucina;
 import it.uniroma2.smashslot.model.Ordine;
 import it.uniroma2.smashslot.model.Prodotto;
@@ -163,7 +164,7 @@ class EvadiOrdineControllerTest {
 
     // Si annota lo stato dell'ordine a ogni aggiorna
     private static final class OrdineDaoSpia implements OrdineDao {
-        private final OrdineDao reale = new OrdineDaoDemo();
+        private final OrdineDao reale = new OrdineDaoDemo(new VoucherDaoDemo());
         private final List<StatoOrdine> statiSalvati = new ArrayList<>();
 
         @Override

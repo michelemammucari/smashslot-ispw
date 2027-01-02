@@ -35,3 +35,6 @@ build/
 
 ### Segreti: mai nel repository ###
 config/db.properties
+
+### Dati salvati dalla versione su file ###
+dati/

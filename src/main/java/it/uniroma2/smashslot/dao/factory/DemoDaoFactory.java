@@ -13,7 +13,7 @@ public final class DemoDaoFactory extends DaoFactory {
     private final UtenteDao utenteDao = new UtenteDaoDemo();
     private final CatalogoDao catalogoDao = new CatalogoDaoDemo();
     private final VoucherDao voucherDao = new VoucherDaoDemo();
-    private final OrdineDao ordineDao = new OrdineDaoDemo();
+    private final OrdineDao ordineDao = new OrdineDaoDemo(voucherDao);
 
     DemoDaoFactory() {
         // creata solo da DaoFactory.getInstance()

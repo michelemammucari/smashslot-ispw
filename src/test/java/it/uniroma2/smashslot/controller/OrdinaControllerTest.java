@@ -57,7 +57,7 @@ class OrdinaControllerTest {
         // ricreo tutto prima di ogni test, così un test non si porta dietro i dati di quello prima
         cucina = new Cucina(60);
         voucherDao = new VoucherDaoDemo();
-        ordineDao = new OrdineDaoDemo();
+        ordineDao = new OrdineDaoDemo(voucherDao);
         LocalDateTime inizio = LocalDateTime.of(2026, 12, 18, 18, 0);
         Instant istanteIniziale = inizio.atZone(ROMA).toInstant();
         orologio = new OrologioFinto(istanteIniziale);

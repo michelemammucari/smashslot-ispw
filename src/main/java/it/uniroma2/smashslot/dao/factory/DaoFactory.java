@@ -20,7 +20,7 @@ public abstract class DaoFactory {
             instance = switch (tipo) {
                 case DEMO -> new DemoDaoFactory();
                 case DB -> new DbDaoFactory();
-                case FS -> throw new IllegalStateException("Persistenza non ancora disponibile: " + tipo);
+                case FS -> new FsDaoFactory();
             };
         }
         return instance;
